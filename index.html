@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Desafio da Comparação Numérica</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+.container{
+    max-width:800px;
+    margin:auto;
+    background:#1c1c3c;
+    padding:25px;
+    border-radius:15px;
+}
+button{
+    display:block;
+    margin:10px auto;
+    padding:10px;
+    width:90%;
+    font-size:16px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+}
+.option{background:#3366cc;color:white;}
+.option:hover{opacity:0.85;}
+.dica{background:#ffaa00;}
+.progress{
+    height:20px;
+    background:#444;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#00ffcc;
+    border-radius:10px;
+}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🏆 Desafio da Comparação Numérica</h1>
+<h3 id="score">Pontuação: 0 pontos</h3>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<h3 id="question"></h3>
+<div id="options"></div>
+<button class="dica" onclick="showHint()">💡 Dica</button>
+<p id="feedback"></p>
+<button id="nextBtn" class="hidden" onclick="nextQuestion()">Próxima</button>
+<button id="restartBtn" class="hidden" onclick="restartGame()">Jogar Novamente</button>
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"Em um condomínio residencial, um cliente pagou R$ 345.890,00 e outro pagou R$ 354.890,00. É correto afirmar que o primeiro cliente pagou um valor menor?",
+options:["Sim","Não","Os valores são iguais","Não é possível comparar"],
+answer:0,
+hint:"Observe a centena de milhar.",
+explanation:"354 mil é maior que 345 mil, portanto o primeiro pagou um valor menor."
+},
+
+{
+q:"Itajaí possui 294.850 habitantes e São José possui 295.658 habitantes. É correto afirmar que Itajaí possui mais habitantes?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:1,
+hint:"Compare a centena de milhar e depois a dezena de milhar.",
+explanation:"295 mil é maior que 294 mil, portanto Itajaí possui menos habitantes."
+},
+
+{
+q:"O trajeto entre Joinville e Quito, no Peru, é de 6.301 km e entre Joinville e Caracas, na Venezuela, é de 6.381 km. Podemos afirmar que os trajetos possuem a mesma quilometragem?",
+options:["Sim","Não","Um é maior","Não é possível comparar"],
+answer:1,
+hint:"Compare a dezena.",
+explanation:"6.381 km é maior que 6.301 km, portanto não possuem a mesma quilometragem."
+},
+
+{
+q:"Uma empresa faturou R$ 501.321,00 em janeiro e R$ 501.231,00 em fevereiro. Janeiro teve faturamento maior?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:0,
+hint:"Compare as centenas após os milhares.",
+explanation:"501.321 é maior que 501.231, pois 321 é maior que 231."
+},
+
+{
+q:"Em uma semana, um avião percorreu 210.450 km e outro percorreu 201.450 km. O segundo avião percorreu uma distância maior?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:1,
+hint:"Compare a centena de milhar.",
+explanation:"210 mil é maior que 201 mil, portanto o segundo percorreu uma distância menor."
+},
+
+{
+q:"Dois bairros possuem 78.450 moradores cada um. É correto afirmar que possuem quantidade igual?",
+options:["Sim","Não","Um é maior","Não é possível comparar"],
+answer:0,
+hint:"Compare todos os algarismos.",
+explanation:"Todos os algarismos são iguais, portanto as quantidades são iguais."
+},
+
+{
+q:"Uma campanha arrecadou R$ 909.990,00 e outra arrecadou R$ 909.099,00. A segunda arrecadou mais?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:1,
+hint:"Compare as centenas após os milhares.",
+explanation:"909.990 é maior que 909.099, portanto a segunda arrecadou menos."
+},
+
+{
+q:"Uma loja vendeu 450.000 produtos e outra vendeu 405.000 produtos. A primeira vendeu quantidade maior?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:0,
+hint:"Compare a dezena de milhar.",
+explanation:"450 mil é maior que 405 mil."
+},
+
+{
+q:"Um bairro possui 67.890 habitantes e outro possui 76.890 habitantes. O primeiro possui menor quantidade?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:0,
+hint:"Observe a dezena de milhar.",
+explanation:"67 mil é menor que 76 mil."
+},
+
+{
+q:"Uma empresa de fretes percorreu 305.890 km em 2024 e 350.890 km em 2025. O primeiro ano teve menor quilometragem?",
+options:["Sim","Não","São iguais","Não é possível comparar"],
+answer:0,
+hint:"Compare a centena de milhar.",
+explanation:"305 mil é menor que 350 mil."
+}
+
+];
+
+let current=0;
+let score=0;
+
+function loadQuestion(){
+document.getElementById("feedback").innerText="";
+document.getElementById("nextBtn").classList.add("hidden");
+let q=questions[current];
+document.getElementById("question").innerText=q.q;
+let optionsDiv=document.getElementById("options");
+optionsDiv.innerHTML="";
+q.options.forEach((opt,i)=>{
+let btn=document.createElement("button");
+btn.innerText=opt;
+btn.className="option";
+btn.onclick=()=>checkAnswer(i);
+optionsDiv.appendChild(btn);
+});
+document.getElementById("progressBar").style.width=(current/10*100)+"%";
+}
+
+function checkAnswer(index){
+let q=questions[current];
+if(index===q.answer){
+score+=10;
+document.getElementById("score").innerText="Pontuação: "+score+" pontos";
+document.getElementById("feedback").innerText="✅ Resposta correta! "+q.explanation;
+document.getElementById("feedback").style.color="#00ff88";
+}else{
+document.getElementById("feedback").innerText="❌ Resposta incorreta. "+q.explanation;
+document.getElementById("feedback").style.color="red";
+}
+document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion(){
+current++;
+if(current<questions.length){
+loadQuestion();
+}else{
+document.getElementById("question").innerText="🏆 Parabéns! Você concluiu o desafio!";
+document.getElementById("options").innerHTML="";
+document.getElementById("feedback").innerText="Pontuação final: "+score+" pontos.";
+document.getElementById("nextBtn").classList.add("hidden");
+document.getElementById("restartBtn").classList.remove("hidden");
+document.getElementById("progressBar").style.width="100%";
+}
+}
+
+function restartGame(){
+current=0;
+score=0;
+document.getElementById("score").innerText="Pontuação: 0 pontos";
+document.getElementById("restartBtn").classList.add("hidden");
+loadQuestion();
+}
+
+function showHint(){
+alert(questions[current].hint);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
